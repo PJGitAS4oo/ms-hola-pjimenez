@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-hola
+  labels:
+    app: ms-hola
+    app.kubernetes.io/part-of: proyecto-final
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ms-hola
+  template:
+    metadata:
+      labels:
+        app: ms-hola
+        app.kubernetes.io/part-of: proyecto-final
+    spec:
+      containers:
+        - name: ms-hola
+          image: pjdckas4oo/ms-hola-pjimenez:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: ms-hola-config
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 8000
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /live
+              port: 8000
+              scheme: HTTP
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
